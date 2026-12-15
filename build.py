@@ -120,10 +120,9 @@ ORG = {
     "name": "DynaPore", "alternateName": "DynaPore Technologies",
     "url": SITE_URL + "/", "logo": SITE_URL + "/assets/img/logo.svg",
     "email": "info@dynaporetech.com",
-    "description": ("DynaPore is a Max Planck spin-off project from Marburg, Germany, developing MemChip: "
-                    "a tethered lipid bilayer chip read by electrochemical impedance spectroscopy (EIS) "
-                    "for label-free, real-time measurement of how lipid nanoparticles, antimicrobial peptides "
-                    "and membrane proteins act on a biological membrane."),
+    "description": ("DynaPore is a Max Planck spin-off from Marburg, Germany, developing MemChip: a lipid bilayer chip "
+                    "read by electrochemical impedance spectroscopy (EIS) that measures membrane interactions. It shows how "
+                    "lipid nanoparticles, antimicrobial peptides and membrane proteins act on a membrane, label-free and in real time."),
     "address": {"@type": "PostalAddress", "streetAddress": "Karl-von-Frisch-Stra\u00dfe 10",
                 "postalCode": "35043", "addressLocality": "Marburg", "addressCountry": "DE"},
     "sameAs": ["https://www.linkedin.com/company/dynapore/", "https://x.com/DynaPore",
@@ -196,7 +195,7 @@ def build():
                 '<link rel="canonical" href="https://dynaporetech.com%s">'
                 '<meta http-equiv="refresh" content="0; url=%s">'
                 '<a href="%s">Continue</a>' % (target, target, target))
-        for f in ('robots.txt', 'llms.txt'):
+        for f in ('robots.txt', 'llms.txt', '7e48a830ab0cd7c0d0857855e36799ee.txt'):
             shutil.copy(os.path.join(ROOT, 'src', f), os.path.join(OUT, f))
         import datetime
         today = datetime.date.today().isoformat()

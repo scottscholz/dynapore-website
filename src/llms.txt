@@ -1,10 +1,10 @@
 # DynaPore
 
-> DynaPore is a Max Planck spin-off project from Marburg, Germany. It develops MemChip, a chip that holds a stable, tethered lipid bilayer above an electrode and reads it with electrochemical impedance spectroscopy (EIS). MemChip measures how lipid nanoparticles (LNPs), antimicrobial peptides (AMPs) and membrane proteins act on a biological membrane, label-free and in real time. MemChip is in early access, with trial samples available now and commercial launch planned for autumn 2027.
+> DynaPore is a Max Planck spin-off from Marburg, Germany, developing MemChip: a lipid bilayer chip read by electrochemical impedance spectroscopy (EIS) that measures membrane interactions. It shows how lipid nanoparticles (LNPs), antimicrobial peptides (AMPs) and membrane proteins act on a membrane, label-free and in real time. MemChip is in early access, with trial samples available now and commercial launch planned for autumn 2027.
 
 Key facts:
 
-- Technology: tethered bilayer lipid membrane (tBLM) on a proprietary surface; lipid membranes stay stable for hours, polymer-based membranes for days. The bilayer stays fluid (shown by FRAP on surface-matched glass slides).
+- Technology: a lipid bilayer held on a proprietary surface above an electrode; lipid membranes stay stable for hours, polymer-based membranes for days. The bilayer stays fluid (shown by FRAP on surface-matched glass slides).
 - Readout: electrochemical impedance spectroscopy on a standard EIS-capable potentiostat (validated: PalmSens4, Sensit Smart, Sensit BT, Nexus).
 - Workflow: membrane forms from the user's own vesicles in under 30 minutes from a dry chip.
 - Chip: 35 × 15 mm sensor, 0.5 mm membrane diameter. Kit includes MemChips, SPE adapter, sealing solution and positive control vesicles. Research use only.
@@ -17,7 +17,7 @@ Key facts:
 
 - [Measure LNP–membrane interaction](https://dynaporetech.com/applications/lipid-nanoparticles/): rank lipid nanoparticle formulations by membrane fusion at endosomal pH
 - [Evaluate antimicrobial peptides](https://dynaporetech.com/applications/antimicrobial-peptides/): rank AMPs by membrane disruption and selectivity
-- [Build membrane-based sensors](https://dynaporetech.com/applications/membrane-sensors/): reconstitute ion channels, pores and receptors in a stable tethered bilayer
+- [Build membrane-based sensors](https://dynaporetech.com/applications/membrane-sensors/): reconstitute ion channels, pores and receptors in a stable lipid bilayer
 
 ## Technology
 
