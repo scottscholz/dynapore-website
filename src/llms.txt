@@ -7,7 +7,7 @@ Key facts:
 - Technology: a lipid bilayer held on a proprietary surface above an electrode; lipid membranes stay stable for hours, polymer-based membranes for days. The bilayer stays fluid (shown by FRAP on surface-matched glass slides).
 - Readout: electrochemical impedance spectroscopy on a standard EIS-capable potentiostat (any EIS-capable potentiostat with an SPE adapter; validated: PalmSens4, Sensit Smart, Sensit BT, Nexus).
 - Compared with conventional tethered bilayer lipid membranes (tBLMs): MemChip's membrane signal appears at around 100 Hz in EIS instead of below 1 Hz, so readings take a fraction of a second rather than seconds; it runs on any EIS-capable potentiostat with an SPE adapter rather than a dedicated reader; and a membrane is ready in under 30 minutes rather than hours.
-- Compared with supported lipid bilayers (SLBs): MemChip's membrane survives handling and solution changes, and can be read electrically by EIS.
+- Compared with supported lipid bilayers (SLBs): MemChip is a ready-made, commercially supplied chip, while SLBs are made in-house; its membrane survives handling and solution changes instead of degrading within hours; and it accepts any vesicle-forming lipid composition rather than only mixtures that adhere to the surface.
 - Workflow: membrane forms from the user's own vesicles in under 30 minutes from a dry chip.
 - Chip: 35 × 15 mm sensor, 0.5 mm membrane diameter. Kit includes MemChips, SPE adapter, sealing solution and positive control vesicles. Research use only.
 - Applications: ranking LNP formulations by membrane fusion at endosomal pH; ranking antimicrobial peptides by membrane disruption on bacterial-mimic versus mammalian-control membranes; building ion-channel and pore-based membrane sensors.
