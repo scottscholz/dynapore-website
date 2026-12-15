@@ -371,3 +371,11 @@ body{overflow-x:clip}
 .label-head{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--ink);margin:0 0 10px}
 .card .label-head{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* comparison table (How MemChip works) */
+.specs.compare{min-width:640px}
+.specs.compare th{width:28%}
+.specs.compare td{padding-right:16px;width:24%}
+.specs.compare tr:first-child td{font-family:inherit;font-size:15px;color:var(--muted)}
+.specs.compare tr:first-child td b{color:var(--teal-dark)}
+.specs.compare td:nth-child(2){color:var(--ink,inherit);font-weight:500}
