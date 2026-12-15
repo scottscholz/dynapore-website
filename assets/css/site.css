@@ -373,9 +373,10 @@ body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 
 /* comparison table (How MemChip works) */
-.specs.compare{min-width:640px}
-.specs.compare th{width:28%}
-.specs.compare td{padding-right:16px;width:24%}
-.specs.compare tr:first-child td{font-family:inherit;font-size:15px;color:var(--muted)}
-.specs.compare tr:first-child td b{color:var(--teal-dark)}
-.specs.compare td:nth-child(2){color:var(--ink,inherit);font-weight:500}
+.specs.vs-table{min-width:640px;width:100%;table-layout:fixed}
+.specs.vs-table td{font-family:inherit;font-size:15px}
+.specs.vs-table th{width:28%}
+.specs.vs-table td{padding-right:16px;width:24%}
+.specs.vs-table tr:first-child td{font-family:inherit;font-size:15px;color:var(--muted)}
+.specs.vs-table tr:first-child td b{color:var(--teal-dark)}
+.specs.vs-table td:nth-child(2){color:var(--ink,inherit);font-weight:500}
