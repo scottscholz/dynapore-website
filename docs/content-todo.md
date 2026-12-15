@@ -4,7 +4,7 @@ Removed from the site until available (re-add where noted).
 
 ## Data
 - [x] Detergent disruption trace (Triton X-100): added to home + AMP page
-- [ ] LNP formulation comparison (pending permission to use): home results + LNP page
+- [ ] LNP formulation comparison: added on branch lnp-data (home results + LNP page), awaiting permission confirmation
 - [ ] AMP peptide comparison (bacterial vs mammalian membrane mimic): AMP page
 - [ ] Channel/pore insertion trace: Membrane sensors page
 - [ ] Higher-res long-term stability plot (polymer): home results

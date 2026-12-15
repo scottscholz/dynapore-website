@@ -380,3 +380,6 @@ body{overflow-x:clip}
 .specs.vs-table tr:first-child td{font-family:inherit;font-size:15px;color:var(--muted)}
 .specs.vs-table tr:first-child td b{color:var(--teal-dark)}
 .specs.vs-table td:nth-child(2){color:var(--ink,inherit);font-weight:500}
+
+/* three result tiles on the home page */
+@media(min-width:1000px){.tiles.results2.results3{grid-template-columns:repeat(3,minmax(0,1fr))}}
