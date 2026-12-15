@@ -1,0 +1,6 @@
+# All crawlers welcome, including search engines and AI assistants
+# (Googlebot, Bingbot, OAI-SearchBot, GPTBot, ClaudeBot, PerplexityBot, Google-Extended, ...)
+User-agent: *
+Allow: /
+
+Sitemap: https://dynaporetech.com/sitemap.xml

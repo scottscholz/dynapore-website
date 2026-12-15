@@ -21,7 +21,7 @@ import json, os, re, shutil, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PREVIEW = '--preview' in sys.argv
 OUT = os.path.join(ROOT, 'preview' if PREVIEW else 'dist')
-SITE_URL = 'https://www.dynaporetech.com'
+SITE_URL = 'https://dynaporetech.com'  # must match CNAME (apex); www redirects here
 
 def read(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 
@@ -37,16 +37,20 @@ HEAD = """<!DOCTYPE html>
 <script>document.documentElement.className+=" js"</script>
 <title>{title}</title>
 <meta name="description" content="{description}">
+<meta property="og:site_name" content="DynaPore">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="{site}/assets/media/how-memchip-works-poster.jpg">
-<link rel="canonical" href="{site}{route}">
+<meta property="og:url" content="{site}{route}">
+<meta property="og:image" content="{site}/assets/media/{image}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@DynaPore">
+{robots}<link rel="canonical" href="{site}{route}">
 <link rel="icon" href="{{{{@assets/img/favicon.svg}}}}" type="image/svg+xml">
 <link rel="preload" href="{{{{@assets/fonts/k2d-latin-300-normal.woff2}}}}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{{{@assets/fonts/k2d-latin-400-normal.woff2}}}}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{{{@assets/css/site.css}}}}">
-</head>
+{jsonld}</head>
 <body>
 """
 
@@ -111,11 +115,52 @@ def render(text, route, nav):
     text = re.sub(r'\{\{(/[^}]*)\}\}', link, text)
     return text
 
+ORG = {
+    "@type": "Organization", "@id": SITE_URL + "/#org",
+    "name": "DynaPore", "alternateName": "DynaPore Technologies",
+    "url": SITE_URL + "/", "logo": SITE_URL + "/assets/img/logo.svg",
+    "email": "info@dynaporetech.com",
+    "description": ("DynaPore is a Max Planck spin-off project from Marburg, Germany, developing MemChip: "
+                    "a tethered lipid bilayer chip read by electrochemical impedance spectroscopy (EIS) "
+                    "for label-free, real-time measurement of how lipid nanoparticles, antimicrobial peptides "
+                    "and membrane proteins act on a biological membrane."),
+    "address": {"@type": "PostalAddress", "streetAddress": "Karl-von-Frisch-Stra\u00dfe 10",
+                "postalCode": "35043", "addressLocality": "Marburg", "addressCountry": "DE"},
+    "sameAs": ["https://www.linkedin.com/company/dynapore/", "https://x.com/DynaPore",
+               "https://www.youtube.com/@DynaPore"],
+}
+
+def faq_items(body):
+    items = []
+    for block in re.findall(r'<div class="faq[^"]*">(.*?)</div>', body, re.S):
+        for q, a in re.findall(r'<details[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>', block, re.S):
+            clean = lambda t: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>|\{\{[^}]*\}\}', '', t)).strip()
+            if clean(q) and clean(a):
+                items.append({"@type": "Question", "name": clean(q),
+                              "acceptedAnswer": {"@type": "Answer", "text": clean(a)}})
+    return items
+
+def jsonld(route, meta, body):
+    graph = [ORG]
+    if route == '/':
+        graph.append({"@type": "WebSite", "@id": SITE_URL + "/#website", "url": SITE_URL + "/",
+                      "name": "DynaPore", "publisher": {"@id": SITE_URL + "/#org"}})
+    graph.append({"@type": "WebPage", "@id": SITE_URL + route, "url": SITE_URL + route,
+                  "name": meta.get('title', 'DynaPore'), "description": meta.get('description', ''),
+                  "isPartOf": {"@id": SITE_URL + "/#website"}, "publisher": {"@id": SITE_URL + "/#org"}})
+    faq = faq_items(body)
+    if faq:
+        graph.append({"@type": "FAQPage", "@id": SITE_URL + route + "#faq", "mainEntity": faq})
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+    # escape braces so the template renderer leaves them alone
+    return '<script type="application/ld+json">' + data.replace('{{', '{ {').replace('}}', '} }') + '</script>\n'
+
 def build():
     if os.path.exists(OUT): shutil.rmtree(OUT)
     shutil.copytree(os.path.join(ROOT, 'assets'), os.path.join(OUT, 'assets'))
     pages_dir = os.path.join(ROOT, 'src/pages')
     count = 0
+    sitemap = []
     for dirpath, _, files in os.walk(pages_dir):
         for f in files:
             if not f.endswith('.html'): continue
@@ -125,8 +170,13 @@ def build():
             meta = json.loads(m.group(1)) if m else {}
             body = src[m.end():] if m else src
             route = route_of(rel)
+            noindex = route == '/404.html' or meta.get('noindex')
             head = HEAD.format(title=meta.get('title', 'DynaPore'), description=meta.get('description', ''),
-                               site=SITE_URL, route=route)
+                               site=SITE_URL, route=route,
+                               image=meta.get('image', 'how-memchip-works-v11-poster.jpg'),
+                               robots='<meta name="robots" content="noindex">\n' if noindex else '',
+                               jsonld='' if noindex else jsonld(route, meta, body))
+            if not noindex: sitemap.append((route, meta.get('priority')))
             html = head + HEADER + '<main id="main">\n' + body + '\n</main>\n' + FOOTER + '</body>\n</html>\n'
             html = render(html, route, meta.get('nav', ''))
             dest = os.path.join(OUT, out_path(route))
@@ -142,9 +192,19 @@ def build():
             d = os.path.join(OUT, old_path); os.makedirs(d, exist_ok=True)
             open(os.path.join(d, 'index.html'), 'w').write(
                 '<!DOCTYPE html><meta charset="utf-8"><title>Redirecting</title>'
+                '<meta name="robots" content="noindex">'
                 '<link rel="canonical" href="https://dynaporetech.com%s">'
                 '<meta http-equiv="refresh" content="0; url=%s">'
                 '<a href="%s">Continue</a>' % (target, target, target))
+        for f in ('robots.txt', 'llms.txt'):
+            shutil.copy(os.path.join(ROOT, 'src', f), os.path.join(OUT, f))
+        import datetime
+        today = datetime.date.today().isoformat()
+        urls = ''.join('  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n' % (SITE_URL, r, today)
+                       for r, _ in sorted(sitemap, key=lambda x: (x[0] != '/', x[0])))
+        open(os.path.join(OUT, 'sitemap.xml'), 'w').write(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + urls + '</urlset>\n')
     leftover = []
     for dirpath, _, files in os.walk(OUT):
         for f in files:
