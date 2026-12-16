@@ -96,26 +96,67 @@
     });
   });
 
-  /* data rail: arrows, and click a figure to see it full size */
+  /* data rail: one figure at a time, advancing on its own until the visitor takes over */
   document.querySelectorAll('.rail-shell').forEach(function(shell){
-    var rail = shell.querySelector('.rail'), ctl = shell.querySelector('.rail-ctl');
-    if (!rail) return;
-    var prev = ctl && ctl.querySelector('[data-rail="prev"]'), next = ctl && ctl.querySelector('[data-rail="next"]');
-    function step(){
-      var card = rail.querySelector('.rail-card');
-      return card ? card.getBoundingClientRect().width + 22 : rail.clientWidth * 0.8;
+    var cards = [].slice.call(shell.querySelectorAll('.rail-card'));
+    var dots  = [].slice.call(shell.querySelectorAll('.rail-dot'));
+    if (cards.length < 2) return;
+    var playBtn = shell.querySelector('[data-rail="pause"]');
+    var gap = parseInt(shell.dataset.autoplay, 10) || 7000;
+    var i = 0, timer = null, paused = reduce;            /* reduced motion: never auto-advance */
+
+    function show(n){
+      i = (n + cards.length) % cards.length;
+      cards.forEach(function(c, k){ c.classList.toggle('on', k === i); });
+      dots.forEach(function(d, k){
+        if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+      });
     }
-    function sync(){
-      var max = rail.scrollWidth - rail.clientWidth;
-      if (ctl) ctl.hidden = max < 8;
-      if (prev) prev.disabled = rail.scrollLeft < 8;
-      if (next) next.disabled = rail.scrollLeft > max - 8;
+    function stop(){ if (timer) { clearInterval(timer); timer = null; } }
+    function start(){
+      stop();
+      if (paused) return;
+      timer = setInterval(function(){
+        if (document.hidden || document.body.classList.contains('lbox-open')) return;
+        show(i + 1);
+      }, gap);
     }
-    if (prev) prev.addEventListener('click', function(){ rail.scrollBy({left: -step(), behavior: reduce ? 'auto' : 'smooth'}); });
-    if (next) next.addEventListener('click', function(){ rail.scrollBy({left: step(), behavior: reduce ? 'auto' : 'smooth'}); });
-    rail.addEventListener('scroll', sync, {passive: true});
-    window.addEventListener('resize', sync);
-    sync();
+    function setPaused(p){
+      paused = p;
+      shell.classList.toggle('paused', p);
+      if (playBtn) playBtn.setAttribute('aria-label', p ? 'Play the slideshow' : 'Pause the slideshow');
+      if (p) stop(); else start();
+    }
+    function nudge(n){ show(n); if (!paused) start(); }   /* manual move restarts the clock */
+
+    shell.querySelectorAll('[data-rail="prev"]').forEach(function(b){ b.addEventListener('click', function(){ nudge(i - 1); }); });
+    shell.querySelectorAll('[data-rail="next"]').forEach(function(b){ b.addEventListener('click', function(){ nudge(i + 1); }); });
+    dots.forEach(function(d){ d.addEventListener('click', function(){ nudge(+d.dataset.go); }); });
+    if (playBtn) playBtn.addEventListener('click', function(){ setPaused(!paused); });
+
+    shell.addEventListener('mouseenter', stop);
+    shell.addEventListener('mouseleave', function(){ if (!paused) start(); });
+    shell.addEventListener('focusin', stop);
+    shell.addEventListener('focusout', function(){ if (!shell.contains(document.activeElement) && !paused) start(); });
+    shell.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowRight') { nudge(i + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft')  { nudge(i - 1); e.preventDefault(); }
+    });
+
+    var x0 = null;                                         /* swipe on touch screens */
+    shell.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive: true});
+    shell.addEventListener('touchend', function(e){
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 45) nudge(i + (dx < 0 ? 1 : -1));
+    }, {passive: true});
+
+    shell.classList.toggle('paused', paused);
+    show(0);
+    if ('IntersectionObserver' in window) {               /* only runs while on screen */
+      new IntersectionObserver(function(en){ en.forEach(function(x){ if (x.isIntersecting) start(); else stop(); }); },
+        {threshold: 0.25}).observe(shell);
+    } else { start(); }
   });
 
   document.querySelectorAll('.rail-card .zoom').forEach(function(btn){

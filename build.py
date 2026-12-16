@@ -111,28 +111,38 @@ def render(text, route, nav):
         items = [f for f in FIGURES if not tag or tag in f.get('tags', [])]
         if not items:
             return ''
-        cards = []
-        for f in items:
+        n = len(items)
+        cards, dots = [], []
+        for i, f in enumerate(items):
             src = '{{@assets/img/' + f['img'] + '}}'
+            label = f['title'].rstrip('.')
             cards.append(
-                '<figure class="fig rail-card" id="fig-%s">'
+                '<figure class="fig rail-card%s" id="fig-%s" role="group" aria-roledescription="slide" '
+                'aria-label="%d of %d: %s">'
                 '<button type="button" class="zoom" aria-label="Enlarge: %s">'
-                '<img src="%s" alt="%s" loading="lazy"></button>'
+                '<img src="%s" alt="%s" loading="%s"></button>'
                 '<figcaption><b>%s</b> %s</figcaption></figure>'
-                % (f['id'], f['title'].rstrip('.'), src, f['alt'], f['title'], f['caption']))
+                % (' on' if i == 0 else '', f['id'], i + 1, n, label, label, src, f['alt'],
+                   'eager' if i == 0 else 'lazy', f['title'], f['caption']))
+            dots.append('<button type="button" class="rail-dot" data-go="%d" aria-label="Show figure %d: %s"%s></button>'
+                        % (i, i + 1, label, ' aria-current="true"' if i == 0 else ''))
+
         def arrow(d, label, path):
             return ('<button type="button" class="rail-btn" data-rail="' + d + '" aria-label="' + label + '">'
                     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
                     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/>'
                     '</svg></button>')
-        ctl = ('<div class="rail-ctl" hidden>'
-               + arrow('prev', 'Scroll to previous results', 'M15 5l-7 7 7 7')
-               + arrow('next', 'Scroll to more results', 'M9 5l7 7-7 7')
-               + '</div>')
-        return ('<div class="rail-shell">' + ctl
-                + '<div class="rail" tabindex="0" role="group" '
-                  'aria-label="Experimental results, scroll sideways for more">'
-                + ''.join(cards) + '</div></div>')
+        pause = ('<button type="button" class="rail-btn rail-play" data-rail="pause" '
+                 'aria-label="Pause the slideshow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+                 '<rect class="i-pause" x="7" y="5" width="3.4" height="14" rx="1"/>'
+                 '<rect class="i-pause" x="13.6" y="5" width="3.4" height="14" rx="1"/>'
+                 '<path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>')
+        ctl = ('<div class="rail-ctl">' + arrow('prev', 'Previous figure', 'M15 5l-7 7 7 7')
+               + '<div class="rail-dots">' + ''.join(dots) + '</div>'
+               + arrow('next', 'Next figure', 'M9 5l7 7-7 7') + pause + '</div>')
+        return ('<div class="rail-shell" data-autoplay="7000">'
+                '<div class="rail" aria-roledescription="carousel" aria-label="Experimental results">'
+                + ''.join(cards) + '</div>' + (ctl if n > 1 else '') + '</div>')
 
     text = text.replace('{{logo}}', LOGO)
     text = re.sub(r'\{\{datarail(:[\w-]+)?\}\}', datarail, text)
