@@ -35,7 +35,7 @@ def text(x, y, t, size=11, fill=MUTED, anchor='start', weight=400):
     return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}" style="{FONT}">{t}</text>'
 
 def trace(x0, y0, w, h, kind, color=TEAL, axis=True, marker=None):
-    """Mini chart. kind: flat, rise, step, sigmoid, endpoint, decay"""
+    """Mini chart. kind: flat, rise, step, sigmoid, endpoint, decay, split"""
     s = []
     if axis:
         s.append(f'<path d="M{x0} {y0} V{y0+h} H{x0+w}" stroke="{TETH}" stroke-width="1.2" fill="none"/>')
@@ -49,7 +49,15 @@ def trace(x0, y0, w, h, kind, color=TEAL, axis=True, marker=None):
         elif kind == 'decay': v = .85-.65/(1+math.exp(-(t-.5)*14))
         else: v = .2
         pts.append((x0+4+t*(w-8), y0+h-4-v*(h-8)))
-    if kind == 'endpoint':
+    if kind == 'split':
+        # two formulations: the signal moves either way, depending on the formulation
+        for sign, col in ((1, color), (-1, PERI)):
+            q = [(x0+4+(i/60)*(w-8), y0+h-4-(.5+sign*.33/(1+math.exp(-((i/60)-.58)*14)))*(h-8)) for i in range(61)]
+            d = 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in q)
+            s.append(f'<path d="{d}" stroke="{col}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+            x, y = q[-1]
+            s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.6" fill="{col}"/>')
+    elif kind == 'endpoint':
         s.append(f'<circle cx="{x0+w-14}" cy="{y0+h*.35}" r="5" fill="{color}"/>')
         s.append(f'<path d="M{x0+4} {y0+h-4} H{x0+w-24}" stroke="{TAIL}" stroke-width="1.4" stroke-dasharray="3 4"/>')
     else:
@@ -133,7 +141,7 @@ def assay(left_extra, right_kind, title_l, title_m, title_r, label, gap=None, mi
     b.append(text(612, 192, title_r, 11, INK, 'middle', 500))
     return svg(720, 220, ''.join(b), label)
 
-files['assay-lnp'] = assay('', 'decay', 'endosomal membrane mimic', 'add LNPs, drop to pH 6.0', 'fusion: admittance drops',
+files['assay-lnp'] = assay('', 'split', 'endosomal membrane mimic', 'add LNPs, drop to pH 6.0', 'fusion: admittance up or down',
     'Assay: endosomal membrane mimic, add lipid nanoparticles, read the membrane signal in real time',
     mid_extra=lnp(80, 50) + lnp(150, 42, 15) + lnp(118, 76, 13))
 files['assay-amp'] = assay('', 'sigmoid', 'bacterial membrane mimic', 'add peptide', 'ion flow as admittance',
