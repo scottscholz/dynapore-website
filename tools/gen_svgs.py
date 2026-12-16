@@ -96,12 +96,12 @@ def peptide(cx, cy, ang=0, color=PEP):
     return (f'<g transform="rotate({ang} {cx} {cy})"><path d="M{cx-14} {cy} q3.5 -6 7 0 t7 0 t7 0 t7 0" stroke="{color}" stroke-width="3" fill="none" stroke-linecap="round"/></g>')
 
 def channel(cx, y, open_=False):
-    s = [f'<rect x="{cx-17}" y="{y}" width="14" height="40" rx="6" fill="{CH}"/>',
-         f'<rect x="{cx+3}" y="{y}" width="14" height="40" rx="6" fill="{CH}"/>']
+    # closed: the two subunits sit together, no pore. open: they part and a pore conducts.
+    d = 3 if open_ else 1
+    s = [f'<rect x="{cx-14-d}" y="{y}" width="14" height="40" rx="6" fill="{CH}"/>',
+         f'<rect x="{cx+d}" y="{y}" width="14" height="40" rx="6" fill="{CH}"/>']
     if open_:
         s.insert(0, f'<rect x="{cx-4}" y="{y-6}" width="8" height="52" fill="{TEAL}" opacity=".35"/>')
-    else:
-        s.append(f'<rect x="{cx-4}" y="{y+14}" width="8" height="12" rx="2" fill="{CH}"/>')
     return ''.join(s)
 
 files = {}
@@ -137,9 +137,9 @@ def bars_card(label):
 files['gap-bars'] = bars_card('Several separate assays, each a snapshot')
 
 # ---- assay schematics (720x220): membrane -> add -> trace ----
-def assay(left_extra, right_kind, title_l, title_m, title_r, label, gap=None, mid_extra=''):
+def assay(left_extra, right_kind, title_l, title_m, title_r, label, gap=None, mid_extra='', gap_l=None):
     b = [f'<rect width="720" height="220" rx="18" fill="#F6F7FA"/>']
-    b.append(bilayer(30, 200, 92, 14))
+    b.append(bilayer(30, 200, 92, 14, gap=gap_l))
     b.append(left_extra)
     b.append(arrow(220, 120, 268))
     b.append(f'<g transform="translate(250 0)">{bilayer(30, 200, 92, 14, gap=gap)}{mid_extra}</g>')
@@ -157,10 +157,13 @@ files['assay-lnp'] = assay('', 'split', 'endosomal membrane mimic', 'add LNPs, d
 files['assay-amp'] = assay('', 'sigmoid', 'bacterial membrane mimic', 'add peptide', 'ion flow as admittance',
     'Assay: bacterial-like membrane, add antimicrobial peptide, follow membrane disruption', gap=(104, 128),
     mid_extra=peptide(116, 98, 90) + peptide(116, 120, 90) + peptide(60, 60, 10) + peptide(170, 56, -15))
-files['assay-sensor'] = assay('', 'step', 'tethered bilayer', 'fuse your proteoliposomes', 'add analyte:\nadmittance change',
-    'Assay: tethered bilayer, fuse proteoliposomes to bring the channel into the membrane, detect analyte as an admittance change',
-    gap=(96, 136),
-    mid_extra=channel(116, 92, open_=True) + proteoliposome(58, 46) + proteoliposome(172, 52, 15))
+analyte = ''.join(f'<circle cx="{x}" cy="{y}" r="4" fill="{INDIGO}"/>' for x, y in ((100, 68), (131, 62), (116, 80)))
+files['assay-sensor'] = assay(
+    channel(116, 92) + proteoliposome(58, 44) + proteoliposome(172, 50, 15), 'step',
+    'fuse your proteoliposomes', 'add analyte: channel opens', 'admittance change',
+    'Assay: fuse proteoliposomes to bring the channel into the membrane, add the analyte to open it, read the admittance change',
+    gap=(96, 136), gap_l=(96, 136),
+    mid_extra=channel(116, 92, open_=True) + analyte)
 
 # ---- chip + slide: one membrane, two readouts (720x260) ----
 b = [f'<rect width="720" height="260" rx="18" fill="#F6F7FA"/>']
