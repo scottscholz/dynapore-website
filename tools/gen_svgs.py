@@ -136,12 +136,12 @@ def assay(left_extra, right_kind, title_l, title_m, title_r, label, gap=None, mi
     b.append(arrow(470, 120, 518))
     b.append(f'<rect x="530" y="52" width="164" height="120" rx="12" fill="#fff" stroke="{"#E7E6E3"}"/>')
     b.append(trace(546, 66, 132, 84, right_kind, marker=.42))
-    b.append(text(115, 192, title_l, 11, INK, 'middle', 500))
-    b.append(text(365, 192, title_m, 11, INK, 'middle', 500))
-    b.append(text(612, 192, title_r, 11, INK, 'middle', 500))
+    for cx, title in ((115, title_l), (365, title_m), (612, title_r)):
+        for i, line in enumerate(title.split('\n')):
+            b.append(text(cx, 192 + i * 14, line, 11, INK, 'middle', 500))
     return svg(720, 220, ''.join(b), label)
 
-files['assay-lnp'] = assay('', 'split', 'endosomal membrane mimic', 'add LNPs, drop to pH 6.0', 'fusion: admittance up or down',
+files['assay-lnp'] = assay('', 'split', 'endosomal membrane mimic', 'add LNPs, drop to pH 6.0', 'disruption or fusion:\nadmittance up or down',
     'Assay: endosomal membrane mimic, add lipid nanoparticles, read the membrane signal in real time',
     mid_extra=lnp(80, 50) + lnp(150, 42, 15) + lnp(118, 76, 13))
 files['assay-amp'] = assay('', 'sigmoid', 'bacterial membrane mimic', 'add peptide', 'ion flow as admittance',
