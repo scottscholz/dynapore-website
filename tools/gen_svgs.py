@@ -82,6 +82,16 @@ def lnp(cx, cy, r=18):
         s.append(f'<path d="M{cx-8} {y} q4 -3 8 0 t8 0" stroke="{PERI}" stroke-width="1.3" fill="none"/>')
     return ''.join(s)
 
+def proteoliposome(cx, cy, r=19, angles=(-60, 150)):
+    s = [f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#F6EEF6" stroke="{HEADS}" stroke-width="2.2"/>',
+         f'<circle cx="{cx}" cy="{cy}" r="{r-5}" fill="none" stroke="{HEAD}" stroke-width="1.6"/>']
+    for a in angles:
+        x = cx + r * math.cos(math.radians(a)); y = cy + r * math.sin(math.radians(a))
+        s.append(f'<g transform="rotate({a + 90} {x:.1f} {y:.1f})">'
+                 f'<rect x="{x - 7.6:.1f}" y="{y - 6:.1f}" width="6.2" height="13" rx="2.6" fill="{CH}"/>'
+                 f'<rect x="{x + 1.4:.1f}" y="{y - 6:.1f}" width="6.2" height="13" rx="2.6" fill="{CH}"/></g>')
+    return ''.join(s)
+
 def peptide(cx, cy, ang=0, color=PEP):
     return (f'<g transform="rotate({ang} {cx} {cy})"><path d="M{cx-14} {cy} q3.5 -6 7 0 t7 0 t7 0 t7 0" stroke="{color}" stroke-width="3" fill="none" stroke-linecap="round"/></g>')
 
@@ -147,9 +157,10 @@ files['assay-lnp'] = assay('', 'split', 'endosomal membrane mimic', 'add LNPs, d
 files['assay-amp'] = assay('', 'sigmoid', 'bacterial membrane mimic', 'add peptide', 'ion flow as admittance',
     'Assay: bacterial-like membrane, add antimicrobial peptide, follow membrane disruption', gap=(104, 128),
     mid_extra=peptide(116, 98, 90) + peptide(116, 120, 90) + peptide(60, 60, 10) + peptide(170, 56, -15))
-files['assay-sensor'] = assay('', 'step', 'tethered bilayer', 'insert channel + analyte', 'admittance change',
-    'Assay: tethered bilayer, insert channel or pore, detect analyte as an admittance change', gap=(96, 136),
-    mid_extra=channel(116, 92, open_=True) + f'<circle cx="104" cy="74" r="4" fill="{INDIGO}"/><circle cx="128" cy="72" r="4" fill="{INDIGO}"/>')
+files['assay-sensor'] = assay('', 'step', 'tethered bilayer', 'fuse your proteoliposomes', 'add analyte:\nadmittance change',
+    'Assay: tethered bilayer, fuse proteoliposomes to bring the channel into the membrane, detect analyte as an admittance change',
+    gap=(96, 136),
+    mid_extra=channel(116, 92, open_=True) + proteoliposome(58, 46) + proteoliposome(172, 52, 15))
 
 # ---- chip + slide: one membrane, two readouts (720x260) ----
 b = [f'<rect width="720" height="260" rx="18" fill="#F6F7FA"/>']
