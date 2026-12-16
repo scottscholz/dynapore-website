@@ -136,6 +136,19 @@ def bars_card(label):
     return svg(240, 110, f'<rect width="240" height="110" rx="12" fill="#F6F7FA"/><path d="M20 14 V94 H220" stroke="{TETH}" stroke-width="1.2" fill="none"/>' + b + text(20, 106, 'separate assays', 9), label)
 files['gap-bars'] = bars_card('Several separate assays, each a snapshot')
 
+def charge_card(label):
+    """Supported membrane: it only sticks if the lipids carry the opposite charge."""
+    b = [f'<rect width="240" height="110" rx="12" fill="#F6F7FA"/>']
+    b.append(bilayer(18, 222, 22, 20, r=3, tail=6, tethers=False, elec=False))
+    for i in range(9):
+        x = 26 + i * 23.5
+        b.append(text(x, 54, '+', 12, MUTED, 'middle', 500))
+        b.append(text(x, 70, '\u2212', 12, MUTED, 'middle', 500))
+    b.append(f'<rect x="16" y="76" width="208" height="13" rx="4" fill="{MINT}"/>')
+    b.append(text(20, 106, 'charge holds it down', 9))
+    return svg(240, 110, ''.join(b), label)
+files['gap-charge'] = charge_card('Supported membrane held on the surface by lipid charge')
+
 # ---- assay schematics (720x220): membrane -> add -> trace ----
 def assay(left_extra, right_kind, title_l, title_m, title_r, label, gap=None, mid_extra='', gap_l=None):
     b = [f'<rect width="720" height="220" rx="18" fill="#F6F7FA"/>']
