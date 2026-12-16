@@ -139,15 +139,33 @@ files['gap-bars'] = bars_card('Several separate assays, each a snapshot')
 def charge_card(label):
     """Supported membrane: it only sticks if the lipids carry the opposite charge."""
     b = [f'<rect width="240" height="110" rx="12" fill="#F6F7FA"/>']
-    b.append(bilayer(18, 222, 22, 20, r=3, tail=6, tethers=False, elec=False))
+    b.append(bilayer(18, 222, 27, 20, r=3, tail=6, tethers=False, elec=False))
     for i in range(9):
         x = 26 + i * 23.5
-        b.append(text(x, 54, '+', 12, MUTED, 'middle', 500))
-        b.append(text(x, 70, '\u2212', 12, MUTED, 'middle', 500))
-    b.append(f'<rect x="16" y="76" width="208" height="13" rx="4" fill="{MINT}"/>')
-    b.append(text(20, 106, 'charge holds it down', 9))
+        b.append(text(x, 59, '+', 12, MUTED, 'middle', 500))
+        b.append(text(x, 75, '\u2212', 12, MUTED, 'middle', 500))
+    b.append(f'<rect x="16" y="81" width="208" height="13" rx="4" fill="{MINT}"/>')
     return svg(240, 110, ''.join(b), label)
 files['gap-charge'] = charge_card('Supported membrane held on the surface by lipid charge')
+
+def loose_lipid(cx, cy, ang=0):
+    return (f'<g transform="rotate({ang} {cx} {cy})">'
+            f'<circle cx="{cx}" cy="{cy}" r="3" fill="{HEAD}" stroke="{HEADS}" stroke-width=".8"/>'
+            f'<path d="M{cx-1.3} {cy+3} q-1 3 0 6M{cx+1.3} {cy+3} q1 3 0 6" stroke="{TAIL}" stroke-width="1.2" fill="none"/>'
+            f'</g>')
+
+def rupture_card(label):
+    """Free-standing bilayer across an aperture, torn open with lipids coming loose."""
+    b = [f'<rect width="240" height="110" rx="12" fill="#F6F7FA"/>']
+    for x in (10, 186):
+        b.append(f'<rect x="{x}" y="30" width="44" height="40" rx="5" fill="{ELEC}"/>')
+    b.append(bilayer(50, 190, 38, 14, r=3, tail=6, tethers=False, elec=False, gap=(104, 136)))
+    for cx, cy, ang in ((108, 68, 35), (133, 66, -40), (118, 80, 125), (128, 88, 200), (120, 24, 160)):
+        b.append(loose_lipid(cx, cy, ang))
+    for cx, cy, r in ((101, 92, 2.4), (141, 84, 2.2), (112, 20, 2.2)):
+        b.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{HEAD}" stroke="{HEADS}" stroke-width=".8"/>')
+    return svg(240, 110, ''.join(b), label)
+files['gap-rupture'] = rupture_card('Free-standing bilayer across an aperture, torn in the middle')
 
 # ---- assay schematics (720x220): membrane -> add -> trace ----
 def assay(left_extra, right_kind, title_l, title_m, title_r, label, gap=None, mid_extra='', gap_l=None):
