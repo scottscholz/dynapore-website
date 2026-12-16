@@ -389,8 +389,9 @@ body{overflow-x:clip}
 .js .rail-card{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s ease}
 .js .rail-card.on{opacity:1;visibility:visible}
 .rail-card{align-items:stretch;padding:24px;margin:0}
-.rail-card .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px}
-.rail-card .zoom:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.fig .zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px}
+.fig .zoom:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.fig.fig-wide img{max-width:none}
 .rail-card img{display:block;width:100%;max-width:none;aspect-ratio:16/10;object-fit:scale-down;background:#fff}
 .rail-card figcaption{text-align:left;margin-top:16px;font-size:14.5px;line-height:1.55}
 .rail-ctl{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:24px}

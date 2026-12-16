@@ -159,7 +159,7 @@
     } else { start(); }
   });
 
-  document.querySelectorAll('.rail-card .zoom').forEach(function(btn){
+  document.querySelectorAll('.fig .zoom').forEach(function(btn){
     btn.addEventListener('click', function(){
       var img = btn.querySelector('img'), cap = btn.parentNode.querySelector('figcaption');
       var box = document.createElement('div');
