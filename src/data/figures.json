@@ -1,0 +1,26 @@
+[
+  {
+    "id": "lnp-formulations",
+    "img": "data-lnp-formulations.png",
+    "tags": ["lnp"],
+    "title": "Ranking LNP formulations.",
+    "caption": "Normalized impedance at 1000 Hz after adding four LNP formulations to the membrane. Each formulation gives a distinct response within seconds of addition. First 200 s shown.",
+    "alt": "Normalized impedance at 1000 Hz for four LNP formulations: all drop when LNP is added at about 21 seconds, then formulations 2 and 4 rise to 1.31 and 1.21 while formulations 1 and 3 stay at 0.82 and 0.95"
+  },
+  {
+    "id": "stability-polymer",
+    "img": "data-stability-polymer.png",
+    "tags": ["sensors", "memchip"],
+    "title": "Long-term stability.",
+    "caption": "Impedance at 100 Hz of a polymer-based membrane, well above the bare-electrode baseline for over 6 days.",
+    "alt": "Impedance at 100 Hz stays about ten times above baseline for more than 150 hours"
+  },
+  {
+    "id": "detergent-triton",
+    "img": "data-detergent-triton.png",
+    "tags": ["amp", "memchip"],
+    "title": "Sensitive down to 1 nM.",
+    "caption": "Membrane admittance after adding the detergent Triton X-100. At 1 nM the membrane responds gradually; at 1 mM it is fully disrupted within minutes.",
+    "alt": "Admittance of negatively charged membranes after Triton X-100 exposure: flat at 0 mM, gradual rise at 1 nM, rapid rise to about 150,000 nS at 1 mM"
+  }
+]

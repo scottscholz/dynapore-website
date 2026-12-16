@@ -95,4 +95,59 @@
         .then(function(){ if (btn) btn.disabled = false; });
     });
   });
+
+  /* data rail: arrows, and click a figure to see it full size */
+  document.querySelectorAll('.rail-shell').forEach(function(shell){
+    var rail = shell.querySelector('.rail'), ctl = shell.querySelector('.rail-ctl');
+    if (!rail) return;
+    var prev = ctl && ctl.querySelector('[data-rail="prev"]'), next = ctl && ctl.querySelector('[data-rail="next"]');
+    function step(){
+      var card = rail.querySelector('.rail-card');
+      return card ? card.getBoundingClientRect().width + 22 : rail.clientWidth * 0.8;
+    }
+    function sync(){
+      var max = rail.scrollWidth - rail.clientWidth;
+      if (ctl) ctl.hidden = max < 8;
+      if (prev) prev.disabled = rail.scrollLeft < 8;
+      if (next) next.disabled = rail.scrollLeft > max - 8;
+    }
+    if (prev) prev.addEventListener('click', function(){ rail.scrollBy({left: -step(), behavior: reduce ? 'auto' : 'smooth'}); });
+    if (next) next.addEventListener('click', function(){ rail.scrollBy({left: step(), behavior: reduce ? 'auto' : 'smooth'}); });
+    rail.addEventListener('scroll', sync, {passive: true});
+    window.addEventListener('resize', sync);
+    sync();
+  });
+
+  document.querySelectorAll('.rail-card .zoom').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var img = btn.querySelector('img'), cap = btn.parentNode.querySelector('figcaption');
+      var box = document.createElement('div');
+      box.className = 'lbox';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-label', img.getAttribute('alt') || 'Figure');
+      var big = new Image();
+      big.src = img.currentSrc || img.src;
+      big.alt = img.getAttribute('alt') || '';
+      box.appendChild(big);
+      if (cap) { var c = document.createElement('figcaption'); c.innerHTML = cap.innerHTML; box.appendChild(c); }
+      var close = document.createElement('button');
+      close.type = 'button'; close.className = 'lclose'; close.setAttribute('aria-label', 'Close'); close.innerHTML = '&times;';
+      box.appendChild(close);
+      function shut(){
+        box.remove();
+        document.removeEventListener('keydown', onKey);
+        document.body.style.overflow = '';
+        document.body.classList.remove('lbox-open');
+        btn.focus();
+      }
+      function onKey(e){ if (e.key === 'Escape') shut(); }
+      box.addEventListener('click', function(e){ if (e.target === box || e.target === close) shut(); });
+      document.addEventListener('keydown', onKey);
+      document.body.style.overflow = 'hidden';
+      document.body.classList.add('lbox-open');
+      document.body.appendChild(box);
+      close.focus();
+    });
+  });
 })();
