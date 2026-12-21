@@ -383,7 +383,8 @@ body{overflow-x:clip}
 
 
 /* data rail: one result figure at a time, content from src/data/figures.json */
-.rail-shell{margin:0 auto}
+/* the figure box follows the window's height, so a whole card fits on a laptop */
+.rail-shell{max-width:min(880px,calc(80vh + 48px));margin:0 auto}
 .rail{display:flex;flex-direction:column;gap:22px}          /* no JS: all figures, stacked */
 .js .rail{display:grid}                                      /* with JS: stacked in one cell, one shown */
 .js .rail-card{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s ease}
