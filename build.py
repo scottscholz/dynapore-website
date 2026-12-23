@@ -84,7 +84,7 @@ def render(text, route, nav):
     def asset(m):
         p = m.group(1)
         url = (prefix + p) if PREVIEW else '/' + p
-        if p.endswith(('.css', '.js')):
+        if p.endswith(('.css', '.js')) or 'favicon' in p or 'touch-icon' in p:  # browsers cache icons for a long time
             import hashlib
             url += '?v=' + hashlib.md5(open(os.path.join(ROOT, p), 'rb').read()).hexdigest()[:8]
         return url
@@ -238,6 +238,8 @@ def build():
                 '<link rel="canonical" href="https://dynaporetech.com%s">'
                 '<meta http-equiv="refresh" content="0; url=%s">'
                 '<a href="%s">Continue</a>' % (target, target, target))
+        # some browsers and tools ask for /favicon.ico directly
+        shutil.copy(os.path.join(ROOT, 'assets/img/favicon.ico'), os.path.join(OUT, 'favicon.ico'))
         for f in ('robots.txt', 'llms.txt', '7e48a830ab0cd7c0d0857855e36799ee.txt'):
             shutil.copy(os.path.join(ROOT, 'src', f), os.path.join(OUT, f))
         import datetime
