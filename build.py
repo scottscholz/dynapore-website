@@ -48,7 +48,9 @@ HEAD = """<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@DynaPore">
 {robots}<link rel="canonical" href="{site}{route}">
+<link rel="icon" href="{{{{@assets/img/favicon.ico}}}}" sizes="32x32">
 <link rel="icon" href="{{{{@assets/img/favicon.svg}}}}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{{{@assets/img/apple-touch-icon.png}}}}">
 <link rel="preload" href="{{{{@assets/fonts/k2d-latin-300-normal.woff2}}}}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{{{@assets/fonts/k2d-latin-400-normal.woff2}}}}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{{{@assets/css/site.css}}}}">
